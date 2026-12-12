@@ -1,0 +1,3 @@
+[codespell]
+skip = .git,sources,LICENSE,.lycheecache,lychee
+ignore-words = .codespellignore
