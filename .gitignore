@@ -1,0 +1,14 @@
+.DS_Store
+.idea/
+.vscode/
+.cursor/
+*.swp
+*.swo
+*~
+*.btsnoop
+*.btsnoop*
+*.pcap
+*.pcapng
+*.sqlite
+.lycheecache
+lychee/

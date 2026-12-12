@@ -1,0 +1,34 @@
+name: Protocol correction
+description: A frame, UUID, or console behaviour in the notes looks wrong
+title: "protocol: "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not attach device addresses, serial numbers, `.btsnoop` files, or other captures.
+  - type: dropdown
+    id: document
+    attributes:
+      label: Document
+      options:
+        - README.md
+        - docs/fitshow.md
+        - docs/ftms.md
+        - docs/standby.md
+        - docs/heart-rate.md
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: What the notes say now
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What was observed
+      description: Include the command, the reply bytes, or the console reading. Mask addresses.
+    validations:
+      required: true

@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: If you use these notes, please cite them.
+title: UNIX Fit SB-990 PRO Bluetooth protocols
+type: dataset
+authors:
+  - family-names: Bychko
+    given-names: Pavel
+    email: box@abordage.dev
+    website: "https://abordage.dev"
+license: CC-BY-4.0
+abstract: Protocol notes for one UNIX Fit SB-990 PRO spin bike, covering FitShow FFF0 and FTMS 1826.

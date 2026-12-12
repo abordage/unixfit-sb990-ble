@@ -1,0 +1,22 @@
+name: Documentation error
+description: A broken link, typo, table, or unclear sentence
+title: "docs: "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not attach device addresses, serial numbers, `.btsnoop` files, or other captures.
+  - type: input
+    id: location
+    attributes:
+      label: File and heading
+      placeholder: docs/ftms.md, Set Target Resistance
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong
+    validations:
+      required: true
