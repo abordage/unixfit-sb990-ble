@@ -51,6 +51,20 @@ Established: `0x42` and `0x43 0x01` come without a request on both modules. YPB 
 
 The document tells the app to poll status three times per second. Polling `02 42 42 03` and `02 43 01 42 03` also works: the answer is a frame with the same command code.
 
+On both modules the ride frames arrive with no prior write:
+
+```mermaid
+sequenceDiagram
+    participant C as central
+    participant M as module
+
+    Note over C,M: no prior write
+    loop ride stream
+        M->>C: ATT Handle Value Notification, FFF1, 0x42
+        M->>C: ATT Handle Value Notification, FFF1, 0x43 0x01
+    end
+```
+
 ## 0x50, model
 
 The app identifies the machine by brand and model codes that FitShow assigns.

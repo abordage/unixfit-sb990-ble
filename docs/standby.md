@@ -37,6 +37,21 @@ Nothing was written to `2AD9` or `FFF2` in these connection tests.
 
 Established for every cell that has a value. FS was not asked to reject or ignore a parameter request: it sent none. One BlueZ connection to FS ran at 45 ms and 420 ms; later connections started at 100 ms, latency 0, 4 s kept those start values.
 
+The same connect to YPB, with pairing refused and the parameter request left unanswered:
+
+```mermaid
+sequenceDiagram
+    participant C as central
+    participant YPB
+
+    C->>YPB: connect
+    YPB->>C: SMP Security Request (0x0B)<br/>Bonding, No MITM, Legacy
+    C->>YPB: SMP Pairing Failed (0x05)
+    Note over C,YPB: link stays, no encryption
+    YPB->>C: L2CAP Connection Parameter Update Request<br/>interval 8-8, latency 99, timeout 400
+    Note over C,YPB: no reply. Interval stays the start value, 100 ms
+```
+
 `2A04` of YPB does not match the L2CAP request: the request asks for latency 99, the characteristic lists latency 0.
 
 Idle frames of YPB without a CCCD write:

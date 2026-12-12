@@ -48,10 +48,14 @@ Every connection to a probe came from the YPB address, with the probe in the per
 
 Probe layout: service `180D` at `0x0016`, `2A37` declaration `0x0017`, value `0x0018`, CCCD `0x0019`. YPB enables notifications with a Write Command and receives notifications:
 
-```text
-YPB -> sensor  ATT Write Command (0x52)                handle 0x0019  01 00
-sensor -> YPB  ATT Handle Value Notification (0x1B)    handle 0x0018  00 79
-               flags 00, hr 121 -> 0x42 heart-rate byte 121
+```mermaid
+sequenceDiagram
+    participant YPB
+    participant sensor
+
+    YPB->>sensor: ATT Write Command (0x52)<br/>handle 0x0019 · 01 00
+    sensor->>YPB: ATT Handle Value Notification (0x1B)<br/>handle 0x0018 · 00 79
+    Note over sensor,YPB: flags 00, hr 121 becomes the 0x42 heart-rate byte
 ```
 
 - YPB remembers the descriptor handle it wrote last and writes it first, before any discovery, also for a sensor on a new address. When that brings no notifications, it runs discovery.
@@ -106,11 +110,15 @@ Established on this bike: a live H10 on firmware 4.2.0 did not reach the heart-r
 
 Right after the connection the H10 on 4.2.0 sends a Security Request. When the central refuses, it keeps the link and notifies `2A37` whichever way the CCCD is written:
 
-```text
-H10 -> central  SMP Security Request (0x0B)           Bonding, No MITM, SC
-central -> H10  SMP Pairing Failed (0x05)             Pairing not supported
-central -> H10  ATT Write Command (0x52)              handle 0x0011  01 00
-H10 -> central  ATT Handle Value Notification (0x1B)  handle 0x0010, 14 in 15 s
+```mermaid
+sequenceDiagram
+    participant H10 as H10
+    participant C as central
+
+    H10->>C: SMP Security Request (0x0B)<br/>Bonding, No MITM, SC
+    C->>H10: SMP Pairing Failed (0x05)<br/>Pairing not supported
+    C->>H10: ATT Write Command (0x52)<br/>handle 0x0011 · 01 00
+    H10->>C: ATT Handle Value Notification (0x1B)<br/>handle 0x0010 · 14 in 15 s
 ```
 
 About 6 s after the connection the H10 extends the data length to 236 bytes. About 30 s after it, it asks for new connection parameters with an L2CAP Connection Parameter Update Request: interval 311.25-500 ms, latency 1, supervision timeout 6 s. Its Peripheral Preferred Connection Parameters `2A04` give 40-62.5 ms instead. The bike connects with 100 ms, latency 0, 4 s, see [What the bike does](#what-the-bike-does).
