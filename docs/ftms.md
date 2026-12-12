@@ -115,6 +115,16 @@ Answers are `80` + opcode + result: `01` success, `02` opcode not supported, `04
 
 YPB indicates the answer about 30 ms after the write, before the stack reports the write done. FS answers about 130 ms after the write. A client that starts listening only after its write returns misses the YPB answer.
 
+```mermaid
+sequenceDiagram
+    participant C as central
+    participant M as module
+
+    C->>M: ATT Write, 2AD9, FTMS opcode
+    Note over C,M: YPB about 30 ms, FS about 130 ms
+    M->>C: ATT Handle Value Indication, 2AD9<br/>80 + opcode + result
+```
+
 A success code says only that the module took the command. What the console did is in the next `0x42`:
 
 | Opcode | Command                   | FS                                                                 | YPB                                 |
