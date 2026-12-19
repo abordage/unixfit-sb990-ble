@@ -66,3 +66,9 @@ rx 2AD2  00 0B 00 00 00 00 00 00 00 00 00 00             flags 0x0B00, all value
 YPB has no Cycling Power, Cycling Speed and Cadence, or Heart Rate service. Pulse in the console frames is a separate path, see [heart-rate.md](heart-rate.md).
 
 A host that answers the Security Request and the parameter request itself sees the same SMP and L2CAP frames. Pairing keys are not in these notes.
+
+## Effect on the console
+
+Established on FS, watched through YPB: an FS connection and its end change neither the level, nor the state, nor the totals. The ride ran at level 12, state 2, 62-79 rpm. YPB stayed connected and sent `0x42` and `0x43 0x01` every 200 ms. FS was connected three times. Twice the host held the link 10 s and closed it, reason `0x16`. Once the link failed with `0x3E` 0.16 s after it opened. Over 15 s after each closed link every YPB frame kept level 12 and state 2, and time, distance and heat kept rising.
+
+The FitShow module manual of 2016 says the module sends the device a stop command when it loses the app. A stop `0x44 0x04` sets level 1 and restarts the totals, see [fitshow.md](fitshow.md#0x44-control). FS showed neither after a link closed by the host. A link lost by supervision timeout was not tested.
