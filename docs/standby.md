@@ -34,8 +34,12 @@ Nothing was written to `2AD9` or `FFF2` in these connection tests.
 | Server ATT MTU                    | 508               | 23                                                                   |
 | LE Data Length Change             | none              | none                                                                 |
 | Notify without a CCCD write       | none              | `FFF1` and `2AD2`                                                    |
+| FitShow stream after CCCD writes  | `FFF1` and `2AD2` | none needed                                                          |
+| Bluetooth sign on the knob        | off               | on                                                                   |
 
 Established for every cell that has a value. FS was not asked to reject or ignore a parameter request: it sent none. One BlueZ connection to FS ran at 45 ms and 420 ms; later connections started at 100 ms, latency 0, 4 s kept those start values.
+
+The Bluetooth sign on the knob follows the YPB connection. It stayed off through four FS connections, with and without polls on `FFF2` and with every CCCD of FS written. It came on for a YPB connection, and it was on with both modules connected. FitShow stream after CCCD writes: see [fitshow.md](fitshow.md#who-sends-what).
 
 The same connect to YPB, with pairing refused and the parameter request left unanswered:
 

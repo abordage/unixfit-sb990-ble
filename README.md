@@ -34,7 +34,7 @@ flowchart LR
 
 ## Main results
 
-- Both modules stream the same controller values without polling: FitShow `0x42` and `0x43 0x01`, and FTMS Indoor Bike Data. YPB sends about 5 frames of each kind per second, FS one. [fitshow.md](docs/fitshow.md#who-sends-what)
+- Both modules stream the same controller values without polling: FitShow `0x42` and `0x43 0x01`, and FTMS Indoor Bike Data. YPB sends about 5 frames of each kind per second, FS one. FS streams only once the CCCD of `2AD2` is written next to the one of `FFF1`; subscribed to `FFF1` alone, it answers polls and sends nothing else. [fitshow.md](docs/fitshow.md#who-sends-what)
 - FitShow `0x44 0x05` sets the level by the knob number, all 36 levels on both modules. It is the only FitShow command that moves the level: step `0x06`, modes `0x0B`, lock `0x0C` and programs `0x0D` do not. [fitshow.md](docs/fitshow.md#0x44-control)
 - FTMS Set Target Resistance encodes the level differently: YPB takes units of 0.1 as the specification says, two bytes for levels above 25; FS takes a 0-255 scale, `level = parameter * 36 // 255`. [ftms.md](docs/ftms.md#set-target-resistance)
 - FTMS Indoor Bike Simulation moves the level by grade only, by a different rule on each module. Set Target Inclination put YPB on level 5 for every inclination tried and leaves the level on FS. Target power, target heart rate and pause change nothing. [ftms.md](docs/ftms.md#control-point-2ad9)
@@ -47,7 +47,7 @@ flowchart LR
 
 ## Using the bike from an app
 
-- Read one module: both carry the same values. YPB sends five frames per second, FS one.
+- Read one module: both carry the same values. YPB sends five frames per second, FS one. On FS subscribe to `2AD2` as well, also to read FitShow frames only.
 - Each module takes one connection, so a watch and an app can share a ride: the watch on YPB, the app on FS. Established with a [Garmin Venu X1](https://www.garmin.com/en-US/p/1510465/) as a smart trainer on YPB, recording cadence, speed and power, and the FitShow app or [MyWhoosh](https://www.mywhoosh.com/) on FS; FitShow changed the level. The watch did not add FS. On FS a simulation climbs steeply: a 4 % grade is level 36, see [ftms.md](docs/ftms.md#indoor-bike-simulation).
 - Set the level with FitShow `0x44 0x05` and the knob number, the same on both modules. FTMS Set Target Resistance works too, but the encoding depends on the module.
 - Do not rely on target power (ERG mode) or target heart rate: neither moves the level. A simulation moves the level by grade only.

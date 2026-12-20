@@ -49,16 +49,37 @@ Presumed: the answer means "not implemented". The vendor document does not descr
 
 Established: `0x42` and `0x43 0x01` come without a request on both modules. YPB sends each every 200 ms, FS every second. `0x44` frames come only after a command, except the frames in [Other 0x44 frames](#other-0x44-frames).
 
+FS sends this stream only after the client has written the CCCD of FTMS Indoor Bike Data `2AD2` as well as the one of `FFF1`. With the `FFF1` CCCD alone FS sends no `0x42` or `0x43`, also while the pedals turn, and answers polls only. YPB notifies even without a CCCD write, see [standby.md](standby.md#after-connect). Established on FS over five connections, one of them after the console had slept and woken again. Whether the `2AD2` CCCD alone, without the one of `FFF1`, starts the stream, and whether another FTMS CCCD does the same, was not tried.
+
+```text
+FS, CCCD of FFF1 only, pedals turning
+                                                         no frame in 20 s
+tx FFF2  02 42 42 03
+rx FFF1  02 42 02 6D 07 01 3C 00 00 94 03 00 00 80 03    answer: state 2, level 1, cadence 60, power 91.6 W
+
+FS, CCCDs of FFF1 and 2AD2, nothing written to FFF2, every second
+rx 2AD2  54 0B 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 05 00
+rx 2AD2  21 00 01 00
+rx FFF1  02 43 01 05 00 00 00 00 00 00 00 47 03
+rx FFF1  02 42 03 00 00 01 00 00 00 00 00 00 00 40 03
+```
+
 The document tells the app to poll status three times per second. Polling `02 42 42 03` and `02 43 01 42 03` also works: the answer is a frame with the same command code.
 
-On both modules the ride frames arrive with no prior write:
+On FS a poll during the stream adds a frame but no data. With a poll every second at 64-68 rpm, `0x42` came twice a second: the stream kept its step of 988-1020 ms, and each answer came 150-180 ms from a stream frame with the same cadence. When the polls stopped, the stream went on at the same step. Established over one 15 s window.
+
+On both modules the ride frames arrive with no prior write to `FFF2`. FS needs the two CCCD writes first:
 
 ```mermaid
 sequenceDiagram
     participant C as central
     participant M as module
 
-    Note over C,M: no prior write
+    opt FS
+        C->>M: ATT Write Request, CCCD of FFF1, 01 00
+        C->>M: ATT Write Request, CCCD of 2AD2, 01 00
+    end
+    Note over C,M: nothing written to FFF2
     loop ride stream
         M->>C: ATT Handle Value Notification, FFF1, 0x42
         M->>C: ATT Handle Value Notification, FFF1, 0x43 0x01
