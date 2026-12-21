@@ -156,7 +156,13 @@ Observed on both modules:
   rx FFF1  02 42 00 00 00 01 00 00 00 00 00 00 00 43 03
   ```
 
-- State 4 is not in the document. It appeared once, in a heart-rate test with the console on and the pedals still; the heart-rate byte kept following the sensor. Rides never showed it, also while the band stayed connected through pause, idle and sleep.
+- State 4 is not in the document. It appeared in a heart-rate test with the console on and the pedals still; the heart-rate byte kept following the sensor. Rides never showed it, also while the band stayed connected through pause, idle and sleep. Established on FS: after a ride the pedals stopped, and for at least 25 minutes every poll got state 4 with level 1 and all other fields zero. A YPB poll after that got state 0, and FS answered state 0 from then on. Presumed: state 4 is a post-ride state; what ends it is not known.
+
+  ```text
+  tx FFF2  02 42 42 03
+  rx FFF1  02 42 04 00 00 01 00 00 00 00 00 00 00 47 03    state 4, level 1
+  ```
+
 - Sleep, state 20, and fault, state 21, have not been seen.
 
 The state follows the pedals, not the commands. Established, on both modules, with or without a client connected:
@@ -186,6 +192,21 @@ rx FFF1  02 42 02 30 06 14 32 00 00 97 06 00 00 C1 03
          fit: 50 * (1.42 + 0.0975 * 20) = 168.5 W
 ```
 
+The fit over the cadence of a ride, in watts rounded from the formula:
+
+| rpm | level 1 | level 5 | level 10 | level 15 | level 20 | level 25 | level 30 | level 36 | one level |
+| --- | ------- | ------- | -------- | -------- | -------- | -------- | -------- | -------- | --------- |
+| 60  | 91      | 114     | 144      | 173      | 202      | 231      | 261      | 296      | 5.9       |
+| 65  | 99      | 124     | 156      | 187      | 219      | 251      | 282      | 320      | 6.3       |
+| 70  | 106     | 134     | 168      | 202      | 236      | 270      | 304      | 345      | 6.8       |
+| 75  | 114     | 143     | 180      | 216      | 253      | 289      | 326      | 370      | 7.3       |
+| 80  | 121     | 153     | 192      | 231      | 270      | 309      | 348      | 394      | 7.8       |
+| 85  | 129     | 162     | 204      | 245      | 286      | 328      | 369      | 419      | 8.3       |
+| 90  | 137     | 172     | 216      | 259      | 303      | 347      | 391      | 444      | 8.8       |
+| 95  | 144     | 181     | 228      | 274      | 320      | 366      | 413      | 468      | 9.3       |
+| 100 | 152     | 191     | 240      | 288      | 337      | 386      | 435      | 493      | 9.8       |
+
+Level 1 and level 36 are the lowest and the highest power at that cadence. At 80 rpm the bike gives 121-394 W, and one level is 7.8 W.
 The level byte changes at once. Cadence, speed and power change together in one frame, about every three crank revolutions: about 5 s at 35 rpm, 4 s at 45 rpm, 3 s at 60 rpm, on both modules. Each such frame computes power from the level byte of that moment. Power therefore follows a level change at the next refresh, at most 5 s later, whatever the size of the step: 36 -> 9 took 2.3 s, 1 -> 2 took 1.2 s. Established over 132 level changes on YPB and 120 on FS. The refresh every three revolutions is presumed from the medians. The carriage travel is not visible in the frames. An example is under [0x44 0x05](#0x44-0x05-set-level).
 
 ```text
@@ -289,8 +310,19 @@ These `0x44` frames on `FFF1` answer no FitShow request. Most follow FTMS comman
 | `02 44 03 47 03` | after FTMS `08 02`                                                                        | The ack of the FitShow pause the module sends                                        |
 | `02 44 02 46 03` | FS, after FTMS `07`                                                                       | The ack of the FitShow start FS sends. YPB sends nothing for `07`                    |
 | `02 44 0A 4E 03` | YPB, 1 ms after each `0x41 0x02` answer. `0x44 0x0A` was never sent                       | Bytes of the empty ack of the user command. Presumed tied to `0x41 0x02`: two of two |
+| `02 44 44 03`    | FS, four times about 0.5 s apart after each connection, before any write to `FFF2`        | Presumed: the empty refusal of frames FS sends the console on connection. Not on YPB |
 
-Established for all rows but the last, over 210 FTMS commands; the full mapping is in [ftms.md](ftms.md#control-point-2ad9). On YPB the frame arrives about 30 ms after the FTMS write. On FS the ack comes about 130 ms after the write and the refusal about 130 ms after the ack.
+The connection row is established on FS over 15 connections in idle, state 4 and running, with the console on. The frames come 0.50-0.54 s apart, the first 0.44-0.93 s after the connection. A client sees all four only if notifications on `FFF1` are on within about 0.4 s of the connection. The usual discovery takes 1.5 s and shows the last two. A client that subscribes 3 s or 10 s after the connection sees none, and subscribing again later brings no new ones. A client should drop the frame, not count it as a refusal of its own command.
+
+```text
+FS, notifications on FFF1 enabled 0.38 s after the connection
+rx FFF1  02 44 44 03    0.44 s
+rx FFF1  02 44 44 03    0.95 s
+rx FFF1  02 44 44 03    1.49 s
+rx FFF1  02 44 44 03    1.94 s
+```
+
+Established for the other rows but the `0x44 0x0A` one, over 210 FTMS commands; the full mapping is in [ftms.md](ftms.md#control-point-2ad9). On YPB the frame arrives about 30 ms after the FTMS write. On FS the ack comes about 130 ms after the write and the refusal about 130 ms after the ack.
 
 ## Advertising
 
